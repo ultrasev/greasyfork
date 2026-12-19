@@ -18,6 +18,7 @@
 |------|----------|
 | goto_xueqiu | `https://greasyfork.tpz.works.dev/goto_xueqiu.user.js` |
 | eastmoney_highlight_name | `https://greasyfork.tpz.works.dev/eastmoney_highlight_name.user.js` |
+| youtube_hide_chinese | `https://greasyfork.tpz.works.dev/youtube_hide_chinese.user.js` |
 
 ## 添加新脚本
 
