@@ -1,177 +1,444 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Greasyfork Scripts</title>
+  <meta name="color-scheme" content="dark light">
+  <title>油猴脚本 · Greasyfork</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
   <style>
+    /* ==========================================================================
+       Greasyfork 脚本库 — "Forge & Ledger" editorial theme
+       暖炭底 · 氧化铁红 · Fraunces + IBM Plex Mono
+       ========================================================================== */
+
     :root {
-      color-scheme: light;
+      --bg: #17130f;
+      --bg-2: #1e1813;
+      --ink: #ede4d3;
+      --ink-dim: #9c8d77;
+      --ink-faint: #665a48;
+      --oxide: #d4512a;
+      --oxide-hot: #ff7a45;
+      --oxide-soft: rgba(212, 81, 42, 0.14);
+      --hairline: #322820;
+      --hairline-bright: #4a3c2d;
+      --glow-1: rgba(212, 81, 42, 0.15);
+      --glow-2: rgba(212, 81, 42, 0.09);
+      --shadow: rgba(0, 0, 0, 0.55);
+      --grain-opacity: 0.055;
+      --radius-s: 7px;
+      --radius-m: 10px;
+      --radius-l: 14px;
+      --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+      --mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
     }
 
-    * {
-      box-sizing: border-box;
+    :root[data-theme="light"] {
+      --bg: #f3ecdd;
+      --bg-2: #eadfc9;
+      --ink: #2b2216;
+      --ink-dim: #6d5d44;
+      --ink-faint: #9d8d70;
+      --oxide: #bf431d;
+      --oxide-hot: #a53a10;
+      --oxide-soft: rgba(191, 67, 29, 0.12);
+      --hairline: #d9caad;
+      --hairline-bright: #c3b190;
+      --glow-1: rgba(191, 67, 29, 0.12);
+      --glow-2: rgba(191, 67, 29, 0.07);
+      --shadow: rgba(58, 44, 26, 0.4);
+      --grain-opacity: 0.04;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { -webkit-text-size-adjust: 100%; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 28px 16px 40px;
-      background: #f5f6f8;
-      color: #1f2328;
+      display: flex;
+      flex-direction: column;
+      min-height: 100svh;
+      background:
+        radial-gradient(1100px 560px at 72% -12%, var(--glow-1), transparent 60%),
+        radial-gradient(900px 500px at -12% 112%, var(--glow-2), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 16px;
+      line-height: 1.5;
     }
 
-    .page-header {
-      margin-bottom: 14px;
+    /* 全局胶片颗粒（纯 CSS，无图片资源） */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    h1 {
-      margin: 0;
-      font-size: 28px;
-      line-height: 1.2;
+    ::selection { background: var(--oxide); color: #fff6ed; }
+
+    a { color: inherit; }
+
+    main { flex: 1; }
+
+    .wrap {
+      width: 100%;
+      max-width: 68rem;
+      margin-inline: auto;
+      padding-inline: clamp(1.1rem, 4vw, 2.2rem);
     }
 
-    .subtitle {
-      margin: 8px 0 0;
-      color: #57606a;
-      font-size: 14px;
+    /* ---- 报头 ------------------------------------------------------------- */
+
+    .masthead {
+      border-bottom: 1px solid var(--hairline);
+      padding-block: 1.5rem;
     }
 
-    .result-count {
+    .masthead-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 640;
+      letter-spacing: 0.01em;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
-      margin-bottom: 12px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid #d8dee4;
-      background: #fff;
-      font-size: 13px;
-      color: #57606a;
-      white-space: nowrap;
     }
+
+    .brand::after {
+      content: "";
+      width: 0.42em;
+      height: 0.42em;
+      margin-left: 0.45em;
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, var(--oxide-hot), var(--oxide));
+    }
+
+    .tagline {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    .theme-toggle {
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--hairline-bright);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink-dim);
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease,
+        transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      color: var(--oxide-hot);
+      border-color: var(--oxide);
+      background: var(--oxide-soft);
+      transform: rotate(-18deg) scale(1.08);
+    }
+
+    .theme-toggle:active { transform: rotate(0deg) scale(0.95); }
+    .theme-toggle:focus-visible { outline: 2px solid var(--oxide-hot); outline-offset: 3px; }
+
+    /* ---- 页头 ------------------------------------------------------------- */
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem 2rem;
+      flex-wrap: wrap;
+      padding-block: 3rem 2.6rem;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--oxide-hot);
+      margin-bottom: 1rem;
+    }
+
+    .kicker::before { content: "// "; color: var(--ink-faint); }
+
+    .display {
+      font-family: var(--serif);
+      font-size: clamp(2.3rem, 6vw, 4rem);
+      font-weight: 540;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .ledger-meta {
+      margin-top: 1.1rem;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-dim);
+    }
+
+    .ledger-meta b { color: var(--oxide-hot); font-weight: 600; }
+
+    /* ---- 脚本卡片 ---------------------------------------------------------- */
 
     .script-list {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.1rem;
+      padding-bottom: 1rem;
     }
 
+    @media (max-width: 1080px) { .script-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px)  { .script-list { grid-template-columns: 1fr; } }
+
     .script-card {
-      background: #fff;
-      border: 1px solid #d8dee4;
-      border-radius: 8px;
-      padding: 12px;
-      box-shadow: 0 1px 2px rgba(31, 35, 40, 0.06);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      border: 1px solid var(--hairline);
+      background: var(--bg-2);
+      border-radius: var(--radius-l);
+      padding: 1.25rem 1.2rem 1.1rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .script-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--oxide);
+      box-shadow: 6px 6px 0 var(--shadow);
+    }
+
+    .script-num {
+      position: absolute;
+      top: -9px;
+      left: -9px;
+      z-index: 1;
+      width: 1.55rem;
+      height: 1.55rem;
+      display: grid;
+      place-items: center;
+      background: var(--oxide);
+      color: #fff6ed;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      border-radius: 50%;
+      box-shadow: 2px 2px 0 var(--shadow);
     }
 
     .script-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-
-    .script-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .script-index {
-      min-width: 26px;
-      height: 26px;
-      border-radius: 13px;
-      border: 1px solid #c9d1d9;
-      background: #f0f3f6;
-      color: #57606a;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-
-    .script-name {
-      font-weight: 600;
-      font-size: 16px;
-      line-height: 1.35;
-      word-break: break-word;
-    }
-
-    .script-meta {
-      font-size: 12px;
-      color: #57606a;
-      margin-bottom: 8px;
-    }
-
-    .script-desc {
-      color: #24292f;
-      font-size: 14px;
-      line-height: 1.5;
-      margin-bottom: 10px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 8px;
+      gap: 0.8rem 1.2rem;
       flex-wrap: wrap;
     }
 
+    .script-name {
+      min-width: 0;
+      padding-right: 0.4rem;
+      font-family: var(--serif);
+      font-size: 1.18rem;
+      font-weight: 560;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .script-desc {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: var(--ink-dim);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .script-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 0.35rem;
+    }
+
+    .meta-pill {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      color: var(--oxide-hot);
+      border: 1px solid var(--hairline-bright);
+      border-radius: 999px;
+      padding: 0.24em 0.75em;
+      white-space: nowrap;
+    }
+
+    .meta-file {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.04em;
+      color: var(--ink-faint);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ---- 按钮（工业偏移阴影） ---------------------------------------------- */
+
+    .btn-group { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+
     .btn {
-      display: inline-block;
-      padding: 7px 12px;
-      border-radius: 6px;
-      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
       text-decoration: none;
+      padding: 0.72em 1.3em;
       border: 1px solid transparent;
+      border-radius: var(--radius-s);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.2s ease,
+        background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .btn-primary {
-      background: #1f6feb;
-      border-color: #1f6feb;
-      color: #fff;
+    .btn-accent {
+      background: var(--oxide);
+      color: #fff6ed;
+      box-shadow: 4px 4px 0 var(--shadow);
     }
 
-    .btn-primary:hover {
-      background: #2f81f7;
-      border-color: #2f81f7;
+    .btn-accent:hover {
+      background: var(--oxide-hot);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--shadow);
     }
 
-    .btn-secondary {
-      background: #fff;
-      border-color: #c9d1d9;
-      color: #24292f;
+    .btn-accent:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--shadow);
     }
 
-    .btn-secondary:hover {
-      background: #f6f8fa;
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-dim);
+      border-color: var(--hairline-bright);
     }
+
+    .btn-ghost:hover { color: var(--ink); border-color: var(--ink-dim); }
+    .btn:focus-visible { outline: 2px solid var(--oxide-hot); outline-offset: 3px; }
+
+    /* ---- 空状态 ------------------------------------------------------------ */
 
     .empty-state {
-      border: 1px dashed #c9d1d9;
-      border-radius: 8px;
-      padding: 20px;
+      grid-column: 1 / -1;
+      border: 1px dashed var(--hairline-bright);
+      border-radius: var(--radius-l);
+      padding: 4.5rem 2rem;
       text-align: center;
-      color: #57606a;
-      background: #fff;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--ink-dim);
+    }
+
+    /* ---- 页脚 -------------------------------------------------------------- */
+
+    footer {
+      margin-top: 4.5rem;
+      border-top: 1px solid var(--hairline);
+      padding-block: 2.2rem 2.8rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.6rem 2rem;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    /* ---- 动效 ---------------------------------------------------------------- */
+
+    .reveal {
+      animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(var(--i, 1) * 60ms);
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { animation: none; }
+      * { transition: none !important; }
+    }
+
+    @media (max-width: 640px) {
+      .page-head { padding-block: 2.2rem 2rem; }
+      .tagline { display: none; }
     }
   </style>
 </head>
 <body>
-  <header class="page-header">
-    <h1>油猴脚本</h1>
-    <p class="subtitle">卡片式展示脚本，长列表也更容易浏览和定位。</p>
+  <header class="masthead reveal" style="--i: 0">
+    <div class="wrap masthead-inner">
+      <span class="brand">油猴脚本库</span>
+      <span class="tagline">userscripts · tampermonkey · cloudflare pages</span>
+      <button class="theme-toggle" id="theme-toggle" type="button" title="切换主题" aria-label="切换主题">☾</button>
+    </div>
   </header>
 
-  <div id="result-count" class="result-count">加载中...</div>
+  <main class="wrap">
+    <section class="page-head reveal" style="--i: 1">
+      <div>
+        <p class="kicker">Greasyfork</p>
+        <h1 class="display">脚本，皆已<br>锻造归档。</h1>
+        <p class="ledger-meta">共 <b id="result-count">0</b> 个脚本 · 从 GitHub 自动部署 · Greasy Fork 自动同步</p>
+      </div>
+    </section>
 
-  <div id="scripts-container" class="script-list"></div>
+    <div id="scripts-container" class="script-list"></div>
+  </main>
+
+  <footer class="wrap">
+    <span>Greasyfork 脚本库 · Cloudflare Pages</span>
+    <span>纯静态 · 无构建 · MIT</span>
+  </footer>
 
   <script>
     const SCRIPT_FILES = [
@@ -195,6 +462,27 @@
     const scriptsContainer = document.getElementById('scripts-container');
     const resultCountEl = document.getElementById('result-count');
 
+    /* ---- 主题切换 -------------------------------------------------------- */
+    (function initTheme() {
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+      const saved = localStorage.getItem('greasyfork-theme');
+      if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
+
+      function sync() {
+        toggle.textContent = root.dataset.theme === 'dark' ? '☾' : '☀';
+      }
+
+      toggle.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('greasyfork-theme', root.dataset.theme);
+        sync();
+      });
+
+      sync();
+    })();
+
+    /* ---- 脚本加载与渲染 ---------------------------------------------------- */
     function parseUserScriptMeta(content) {
       const meta = {};
       const lines = content.split('\n');
@@ -219,67 +507,74 @@
       return meta;
     }
 
-    function updateCount(currentCount) {
-      resultCountEl.textContent = `共 ${currentCount} 个脚本`;
-    }
-
     function createScriptCard(script, index) {
       const card = document.createElement('article');
-      card.className = 'script-card';
+      card.className = 'script-card reveal';
+      card.style.setProperty('--i', index + 2);
+
+      const num = document.createElement('span');
+      num.className = 'script-num';
+      num.textContent = String(index);
 
       const head = document.createElement('div');
       head.className = 'script-head';
 
-      const title = document.createElement('div');
-      title.className = 'script-title';
-
-      const badge = document.createElement('span');
-      badge.className = 'script-index';
-      badge.textContent = String(index);
-
       const name = document.createElement('div');
       name.className = 'script-name';
       name.textContent = script.name;
-
-      title.appendChild(badge);
-      title.appendChild(name);
 
       const actions = document.createElement('div');
       actions.className = 'btn-group';
 
       const installBtn = document.createElement('a');
       installBtn.href = script.filename;
-      installBtn.className = 'btn btn-primary';
-      installBtn.textContent = '安装脚本';
+      installBtn.className = 'btn btn-accent';
+      installBtn.textContent = '安装';
 
       const sourceBtn = document.createElement('a');
       sourceBtn.href = script.filename;
-      sourceBtn.className = 'btn btn-secondary';
-      sourceBtn.textContent = '查看源码';
+      sourceBtn.className = 'btn btn-ghost';
+      sourceBtn.textContent = '源码';
 
       actions.appendChild(installBtn);
       actions.appendChild(sourceBtn);
 
-      head.appendChild(title);
+      head.appendChild(name);
       head.appendChild(actions);
 
-      const meta = document.createElement('div');
-      meta.className = 'script-meta';
-      meta.textContent = `版本 ${script.version} · ${script.license} · ${script.filename}`;
-
-      const desc = document.createElement('div');
+      const desc = document.createElement('p');
       desc.className = 'script-desc';
       desc.textContent = script.description || '暂无描述';
 
+      const meta = document.createElement('div');
+      meta.className = 'script-meta';
+
+      const ver = document.createElement('span');
+      ver.className = 'meta-pill';
+      ver.textContent = `v${script.version}`;
+
+      const lic = document.createElement('span');
+      lic.className = 'meta-pill';
+      lic.textContent = script.license;
+
+      const file = document.createElement('span');
+      file.className = 'meta-file';
+      file.textContent = script.filename;
+
+      meta.appendChild(ver);
+      meta.appendChild(lic);
+      meta.appendChild(file);
+
+      card.appendChild(num);
       card.appendChild(head);
-      card.appendChild(meta);
       card.appendChild(desc);
+      card.appendChild(meta);
       return card;
     }
 
     function renderScripts(scripts) {
       scriptsContainer.innerHTML = '';
-      updateCount(scripts.length);
+      resultCountEl.textContent = String(scripts.length);
 
       if (!scripts.length) {
         const empty = document.createElement('div');
