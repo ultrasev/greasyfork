@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         夸克网盘下载助手
 // @namespace    H1d3rOne
-// @version      1.4.0
+// @version      1.4.1
 // @description  夸克网盘增强下载助手。支持批量下载、直链导出、aria2/cURL、远程下载机(quark-downloader)、下载历史、文件过滤、深色模式、快捷键操作。
 // @author       夸克科技
 // @license      MIT
@@ -43,7 +43,7 @@
         FOLDER_LIST_API: "https://drive.quark.cn/1/clouddrive/file/sort?pr=ucpro&fr=pc&uc_param_str=&pdir_fid=",
         UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch",
         DEPTH: 25,
-        VERSION: "1.4.0",
+        VERSION: "1.4.1",
         DEBUG: false, // 调试模式
         HISTORY_MAX: 100,
         FOLDER_MAX_DEPTH: 5, // 文件夹递归最大深度
@@ -3116,6 +3116,11 @@
             const btn = document.getElementById('quark-btn');
             const L = State.getLang();
 
+            // 防止并发重入：多个解析任务会同时请求下载 API（易触发限流、返回缺名数据）
+            // 并在完成时互相覆盖弹窗，表现为文件名空白/未知
+            if (App.__runInProgress) return;
+            App.__runInProgress = true;
+
             try {
                 const isShare = Utils.isSharePage();
                 if (isShare) {
@@ -3214,13 +3219,17 @@
                     const fileInfoMap = new Map();
                     files.forEach(f => {
                         fileInfoMap.set(f.fid, {
-                            folderPath: f.folderPath,
-                            fullPath: f.fullPath
+                            folderPath: f.folderPath || '',
+                            fullPath: f.fullPath || '',
+                            fileName: f.file_name || f.name || ''
                         });
                     });
 
+                    // 接口限流/异常时返回的条目可能缺失 file_name，
+                    // 回退使用选中状态里的真实文件名，避免弹窗出现空白/未知文件名
                     const enrichedData = res.data.map(item => ({
                         ...item,
+                        file_name: item.file_name || fileInfoMap.get(item.fid)?.fileName || item.fid,
                         folderPath: fileInfoMap.get(item.fid)?.folderPath || '',
                         fullPath: fileInfoMap.get(item.fid)?.fullPath || item.file_name
                     }));
@@ -3233,6 +3242,7 @@
                 console.error('[夸克网盘下载助手]', e);
                 Utils.toast(L.networkError, 'error');
             } finally {
+                App.__runInProgress = false;
                 if (btn) {
                     btn.innerHTML = `${ICON('zap')} ${L.downloadHelper}`;
                     btn.disabled = false;
@@ -3248,6 +3258,10 @@
         },
 
         bindShortcuts: () => {
+            // SPA 路由变化会重复调用 init；同一批快捷键只绑定一次，
+            // 否则每次导航都会叠加一个 keydown 监听，导致 Ctrl+D 触发 N 次并发解析
+            if (App.__shortcutsBound) return;
+            App.__shortcutsBound = true;
             document.addEventListener('keydown', (e) => {
                 // Ctrl+D 快速下载
                 if (e.ctrlKey && e.key === 'd') {
