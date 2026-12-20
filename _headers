@@ -1,5 +1,4 @@
-# Default headers
-/*
-  X-Content-Type-Options: nosniff
-  Access-Control-Allow-Origin: *
-  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate, noai, noimageai
+# 脚本文件统一以 UTF-8 提供，避免中文元数据在浏览器中显示为乱码，
+# 同时确保 Tampermonkey 正确识别 .user.js 安装内容
+/*.user.js
+  Content-Type: text/javascript; charset=utf-8

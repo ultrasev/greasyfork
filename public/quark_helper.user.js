@@ -20,8 +20,8 @@
 // @connect      192.168.8.148
 // @connect      *
 // @homepage     https://github.com/H1d3rOne/QuarkDownloader
-// @downloadURL https://update.greasyfork.org/scripts/579111/%E5%A4%B8%E5%85%8B%E7%BD%91%E7%9B%98%E4%B8%8B%E8%BD%BD%E5%8A%A9%E6%89%8B.user.js
-// @updateURL https://update.greasyfork.org/scripts/579111/%E5%A4%B8%E5%85%8B%E7%BD%91%E7%9B%98%E4%B8%8B%E8%BD%BD%E5%8A%A9%E6%89%8B.meta.js
+// @updateURL    https://greasyfork.tpz.workers.dev/quark_helper.user.js
+// @downloadURL  https://greasyfork.tpz.workers.dev/quark_helper.user.js
 // ==/UserScript==
 
 (function() {

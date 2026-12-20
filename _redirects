@@ -1,0 +1,2 @@
+# 旧文件名重定向：Tampermonkey 仅识别 .user.js 后缀
+/quark_helper.js /quark_helper.user.js 301
