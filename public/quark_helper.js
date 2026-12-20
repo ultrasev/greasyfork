@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         夸克网盘下载助手
 // @namespace    H1d3rOne
-// @version      1.3.1
+// @version      1.4.0
 // @description  夸克网盘增强下载助手。支持批量下载、直链导出、aria2/cURL、远程下载机(quark-downloader)、下载历史、文件过滤、深色模式、快捷键操作。
 // @author       夸克科技
 // @license      MIT
@@ -18,6 +18,7 @@
 // @connect      127.0.0.1
 // @connect      localhost
 // @connect      192.168.8.148
+// @connect      *
 // @homepage     https://github.com/H1d3rOne/QuarkDownloader
 // @downloadURL https://update.greasyfork.org/scripts/579111/%E5%A4%B8%E5%85%8B%E7%BD%91%E7%9B%98%E4%B8%8B%E8%BD%BD%E5%8A%A9%E6%89%8B.user.js
 // @updateURL https://update.greasyfork.org/scripts/579111/%E5%A4%B8%E5%85%8B%E7%BD%91%E7%9B%98%E4%B8%8B%E8%BD%BD%E5%8A%A9%E6%89%8B.meta.js
@@ -42,7 +43,7 @@
         FOLDER_LIST_API: "https://drive.quark.cn/1/clouddrive/file/sort?pr=ucpro&fr=pc&uc_param_str=&pdir_fid=",
         UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch",
         DEPTH: 25,
-        VERSION: "1.3.1",
+        VERSION: "1.4.0",
         DEBUG: false, // 调试模式
         HISTORY_MAX: 100,
         FOLDER_MAX_DEPTH: 5, // 文件夹递归最大深度
@@ -63,7 +64,6 @@
         zap: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
         folder: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h16z"/></svg>',
         folderOpen: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>',
-        clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
         settings: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
         checkCircle: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
         play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
@@ -72,7 +72,6 @@
         fileText: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
         archive: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>',
         file: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>',
-        download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
         rocket: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>',
         terminal: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>',
         loader: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="6"/><line x1="12" x2="12" y1="18" y2="22"/><line x1="4.93" x2="7.76" y1="4.93" y2="7.76"/><line x1="16.24" x2="19.07" y1="16.24" y2="19.07"/><line x1="2" x2="6" y1="12" y2="12"/><line x1="18" x2="22" y1="12" y2="12"/><line x1="4.93" x2="7.76" y1="19.07" y2="16.24"/><line x1="16.24" x2="19.07" y1="7.76" y2="4.93"/></svg>',
@@ -80,20 +79,12 @@
         moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
         globe: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
         keyboard: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></svg>',
-        sparkles: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>',
-        inbox: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
         wrench: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
         sun: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
-        tag: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>',
-        timer: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>',
-        lightbulb: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>',
-        calendar: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>',
         x: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
         chevronDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
         chevronRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
-        hardDrive: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>',
         server: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>',
-        package: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>'
     };
 
     const ICON = (name, cls = '') => `<span class="quark-svg-icon ${cls}">${ICONS[name] || ICONS.file}</span>`;
@@ -194,7 +185,12 @@
             remoteFailed: '失败',
             remoteInvalidUrl: '没有有效的下载链接（需 http/https 直链）',
             remoteConnectionFailed: '无法连接下载服务器，请检查地址与服务状态',
-            remoteTimeout: '下载服务器响应超时'
+            remoteTimeout: '下载服务器响应超时',
+            remoteTestConn: '测试连接',
+            remoteConnOk: '已连接',
+            remoteTaskDone: '远程下载完成',
+            remoteTaskFailed: '远程下载失败',
+            remoteCookieHint: 'Cookie 可能已失效，请刷新后重试'
         },
         en: {
             title: 'Quark Downloader',
@@ -290,7 +286,12 @@
             remoteFailed: 'Failed',
             remoteInvalidUrl: 'No valid download link (http/https required)',
             remoteConnectionFailed: 'Cannot reach download server, check URL and service',
-            remoteTimeout: 'Download server response timeout'
+            remoteTimeout: 'Download server response timeout',
+            remoteTestConn: 'Test Connection',
+            remoteConnOk: 'Connected',
+            remoteTaskDone: 'remote download finished',
+            remoteTaskFailed: 'remote download failed',
+            remoteCookieHint: 'Cookie may have expired, refresh Quark cookies and retry'
         }
     };
 
@@ -2384,7 +2385,7 @@
         },
 
         // ==================== quark-downloader 远程下载服务 ====================
-        remoteApiRequest: (path, options = {}) => {
+        remoteApiRequest: (path, options = {}, attempt = 0) => {
             const L = State.getLang();
             const base = String(State.remoteApiUrl || CONFIG.REMOTE_API_URL || '').trim().replace(/\/+$/, '');
             if (!base) return Promise.reject(new Error(L.remoteConnectionFailed));
@@ -2403,14 +2404,69 @@
                         }
                         resolve({ status: res.status, body });
                     },
-                    onerror: () => reject(new Error(L.remoteConnectionFailed)),
-                    ontimeout: () => reject(new Error(L.remoteTimeout))
+                    onerror: () => {
+                        // 服务幂等（重复 POST 返回同一任务），网络错误自动重试一次
+                        if (attempt < 1) {
+                            setTimeout(() => {
+                                Utils.remoteApiRequest(path, options, attempt + 1).then(resolve, reject);
+                            }, 600);
+                            return;
+                        }
+                        reject(new Error(L.remoteConnectionFailed));
+                    },
+                    ontimeout: () => {
+                        if (attempt < 1) {
+                            setTimeout(() => {
+                                Utils.remoteApiRequest(path, options, attempt + 1).then(resolve, reject);
+                            }, 600);
+                            return;
+                        }
+                        reject(new Error(L.remoteTimeout));
+                    }
                 });
             });
         },
 
+        // 清洗为纯文件名（服务端也会剥离路径成分）
+        sanitizeRemoteName: (name) => String(name || '')
+            .split('/')
+            .pop()
+            .replace(/[\\/:*?"<>|\0]/g, '')
+            .trim(),
+
+        // 批次内文件名冲突消歧：同名文件用父文件夹名做前缀，仍冲突则追加序号，
+        // 避免服务端固定写入 /data/jellyfin/media/movies/ 时互相覆盖
+        resolveRemoteNameConflicts: (files = []) => {
+            const baseCount = new Map();
+            files.forEach(file => {
+                const base = Utils.sanitizeRemoteName(file?.fullPath || file?.file_name);
+                baseCount.set(base, (baseCount.get(base) || 0) + 1);
+            });
+
+            const used = new Set();
+            const result = new Map();
+            files.forEach(file => {
+                let base = Utils.sanitizeRemoteName(file?.fullPath || file?.file_name);
+                if ((baseCount.get(base) || 0) > 1) {
+                    const parts = String(file?.fullPath || file?.file_name || '').split('/').filter(Boolean);
+                    const parent = parts.length > 1 ? parts[parts.length - 2] : '';
+                    base = Utils.sanitizeRemoteName(parent ? `${parent}_${base}` : base) || base;
+                }
+                let finalName = base;
+                let n = 2;
+                while (used.has(finalName)) {
+                    const dot = base.lastIndexOf('.');
+                    finalName = dot > 0 ? `${base.slice(0, dot)}(${n})${base.slice(dot)}` : `${base}(${n})`;
+                    n += 1;
+                }
+                used.add(finalName);
+                result.set(file, finalName);
+            });
+            return result;
+        },
+
         // 校验并构造发送给下载服务的单个任务（对齐 quark-downloader POST /download 协议）
-        validateRemotePayload: (file) => {
+        validateRemotePayload: (file, nameHint = '') => {
             const rawUrl = String(file?.download_url || '').trim();
             if (!rawUrl) {
                 return { ok: false, reason: 'missing url' };
@@ -2424,13 +2480,8 @@
             if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
                 return { ok: false, reason: 'not http(s)' };
             }
-            // 服务端只接受纯文件名（路径成分会被剥离），这里提前归一化；
-            // Quark 直链自带 filename 查询参数，可省略，但显式携带可覆盖分享路径名
-            const filename = String(file?.fullPath || file?.file_name || '')
-                .split('/')
-                .pop()
-                .replace(/[\\/:*?"<>|\0]/g, '')
-                .trim();
+            // 优先使用消歧后的文件名；Quark 直链自带 filename 查询参数，可省略，但显式携带可覆盖分享路径名
+            const filename = Utils.sanitizeRemoteName(nameHint || file?.fullPath || file?.file_name);
             const payload = {
                 url: rawUrl,
                 cookie: document.cookie || '',
@@ -2458,14 +2509,16 @@
             const invalidNames = [];
             const nameByPayload = new Map();
 
+            // 批次内同名文件消歧，避免服务端同名覆盖
+            const resolvedNames = Utils.resolveRemoteNameConflicts(files);
             files.forEach(file => {
-                const check = Utils.validateRemotePayload(file);
+                const check = Utils.validateRemotePayload(file, resolvedNames.get(file) || '');
                 if (!check.ok) {
                     invalidNames.push(file?.file_name || '?');
                     return;
                 }
                 payloads.push(check.payload);
-                nameByPayload.set(check.payload, file?.file_name || check.payload.filename || check.payload.url);
+                nameByPayload.set(check.payload, file);
             });
 
             if (!payloads.length) {
@@ -2481,14 +2534,20 @@
             const outcomes = [];
             if (isBatch && Array.isArray(body?.results)) {
                 body.results.forEach((item, index) => {
+                    const file = nameByPayload.get(payloads[index]) || null;
                     outcomes.push({
-                        name: nameByPayload.get(payloads[index]) || payloads[index].filename || '?',
+                        file,
+                        name: file?.file_name || payloads[index].filename || '?',
+                        remoteName: payloads[index].filename || '',
                         ...Utils.classifyRemoteResult(status, item)
                     });
                 });
             } else {
+                const file = nameByPayload.get(payloads[0]) || null;
                 outcomes.push({
-                    name: nameByPayload.get(payloads[0]) || '?',
+                    file,
+                    name: file?.file_name || '?',
+                    remoteName: payloads[0].filename || '',
                     ...Utils.classifyRemoteResult(status, body)
                 });
             }
@@ -2511,7 +2570,91 @@
                 error.outcomes = outcomes;
                 throw error;
             }
+            // 仅记录真实入队的下载到历史（替代原来解析时即记录的行为）
+            const historyFiles = outcomes
+                .filter(o => (o.type === 'accepted' || o.type === 'already_running') && o.file)
+                .map(o => o.file);
+            if (historyFiles.length) {
+                State.addHistory(historyFiles);
+            }
+
+            // 跟踪任务状态，完成后通知
+            Utils.trackRemoteTasks(outcomes);
+
             return { summary, outcomes, counts };
+        },
+
+        // ==================== 远程任务状态跟踪（轮询 GET /tasks/{id}） ====================
+        remoteTaskTracker: {
+            timer: null,
+            polling: false,
+            tasks: new Map()
+        },
+
+        trackRemoteTasks: (outcomes = []) => {
+            const trackable = outcomes.filter(o => o.task?.id && (o.type === 'accepted' || o.type === 'already_running'));
+            if (!trackable.length) return;
+            trackable.forEach(o => {
+                // 优先展示消歧后的服务端文件名，避免同名任务 toast 无法区分
+                Utils.remoteTaskTracker.tasks.set(o.task.id, { filename: o.remoteName || o.name, startedAt: Date.now() });
+            });
+            console.log('[夸克网盘下载助手] 跟踪远程任务:', [...Utils.remoteTaskTracker.tasks.keys()]);
+            Utils.startRemoteTaskPolling();
+        },
+
+        startRemoteTaskPolling: () => {
+            if (Utils.remoteTaskTracker.timer) return;
+            Utils.pollRemoteTasks();
+            Utils.remoteTaskTracker.timer = setInterval(() => Utils.pollRemoteTasks(), 5000);
+        },
+
+        pollRemoteTasks: async () => {
+            const tracker = Utils.remoteTaskTracker;
+            const L = State.getLang();
+            if (!tracker.tasks.size || tracker.polling) return;
+            tracker.polling = true;
+            try {
+                // 超时保护：跟踪超过 2 小时的任务自动放弃
+                const now = Date.now();
+                for (const [id, info] of tracker.tasks) {
+                    if (now - info.startedAt > 2 * 60 * 60 * 1000) tracker.tasks.delete(id);
+                }
+
+                for (const [id, info] of [...tracker.tasks]) {
+                    try {
+                        const { status, body } = await Utils.remoteApiRequest(`/tasks/${id}`, { timeout: 5000 });
+                        if (body?.status === 'completed') {
+                            Utils.toast(`✓ ${info.filename} ${L.remoteTaskDone}`);
+                            tracker.tasks.delete(id);
+                        } else if (body?.status === 'failed') {
+                            const cookieHint = /403|auth|forbidden/i.test(String(body.log_tail || '')) ? ` · ${L.remoteCookieHint}` : '';
+                            Utils.toast(`✗ ${info.filename} ${L.remoteTaskFailed}${cookieHint}`, 'error');
+                            tracker.tasks.delete(id);
+                        }
+                    } catch (e) {
+                        // 服务暂时不可达，等待下次轮询
+                    }
+                }
+            } finally {
+                tracker.polling = false;
+                if (!tracker.tasks.size && tracker.timer) {
+                    clearInterval(tracker.timer);
+                    tracker.timer = null;
+                }
+            }
+        },
+
+        checkRemoteServerHealth: async () => {
+            const { status, body } = await Utils.remoteApiRequest('/health', { timeout: 4000 });
+            if (status === 200 && body && body.status === 'ok') {
+                return {
+                    ok: true,
+                    version: body.version || '-',
+                    running: Number(body.running || 0),
+                    tasks: Number(body.tasks || 0)
+                };
+            }
+            throw new Error(`HTTP ${status}`);
         },
 
         toast: (msg, type = 'success') => {
@@ -3082,7 +3225,6 @@
                         fullPath: fileInfoMap.get(item.fid)?.fullPath || item.file_name
                     }));
 
-                    State.addHistory(enrichedData);
                     UI.showResultWindow(enrichedData, { isShareMode: false });
                 } else {
                     Utils.toast(`${L.parseError}: ${res?.message || '未获取到下载链接'}`, 'error');
@@ -3762,42 +3904,6 @@
                     margin-top: 4px;
                 }
 
-                .quark-file-btn {
-                    padding: 5px 10px;
-                    border: none;
-                    border-radius: var(--wr-radius-sm);
-                    cursor: pointer;
-                    font-size: 11px;
-                    font-weight: 600;
-                    transition: all var(--wr-transition);
-                    text-decoration: none;
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 3px;
-                    font-family: var(--wr-font);
-                }
-                .quark-file-btn:focus-visible {
-                    outline: 2px solid var(--wr-primary);
-                    outline-offset: 2px;
-                }
-
-                .quark-file-btn.curl {
-                    background: var(--wr-text);
-                    color: white;
-                }
-                .quark-file-btn.aria2 {
-                    background: #7C3AED;
-                    color: white;
-                }
-                .quark-file-btn.motrix {
-                    background: #0891B2;
-                    color: white;
-                }
-                .quark-file-btn:hover {
-                    filter: brightness(1.1);
-                    box-shadow: var(--wr-shadow-sm);
-                }
-
                 .quark-tabs {
                     display: flex;
                     gap: 0;
@@ -4150,6 +4256,10 @@
                             <div class="quark-settings-label" style="margin-bottom:10px;">${ICON('server')} ${L.remoteSettings}</div>
                             <label style="display:block;color:var(--wr-text-secondary);font-size:12px;margin-bottom:6px;">${L.remoteApiUrl} <span style="opacity:.7;">(${L.remoteApiUrlTip})</span></label>
                             <input class="quark-input" id="quark-remote-api-url" value="${Utils.escapeHtml(State.remoteApiUrl)}" placeholder="http://192.168.8.148:30114" style="width:100%;">
+                            <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+                                <button class="quark-action-btn secondary" id="quark-remote-health" style="padding:2px 8px;font-size:11px;min-width:auto;white-space:nowrap;">${L.remoteTestConn}</button>
+                                <span id="quark-remote-health-status" style="font-size:12px;color:var(--wr-text-tertiary);"></span>
+                            </div>
                         </div>
                         <div class="quark-settings-item" style="display:block;">
                             <div class="quark-settings-label" style="margin-bottom:10px;">${ICON('loader')} ${L.motrixSettings}</div>
@@ -4365,6 +4475,7 @@
                 try {
                     const count = await Utils.sendFilesToMotrixRpc(files);
                     if (count > 0) {
+                        State.addHistory(files.filter(f => f.download_url));
                         Utils.toast(`${L.motrixBatchSent}`);
                     }
                 } catch (error) {
@@ -4378,6 +4489,7 @@
                         await Utils.waitForMotrixRpc();
                         const count = await Utils.sendFilesToMotrixRpc(files);
                         if (count > 0) {
+                            State.addHistory(files.filter(f => f.download_url));
                             Utils.toast(`${L.motrixBatchSent}`);
                             return;
                         }
@@ -4543,7 +4655,7 @@
                 if (!toggleTarget) {
                     return;
                 }
-                const excludedTarget = target.closest('.quark-share-check, .quark-share-tree-toggle, .quark-file-btn, a');
+                const excludedTarget = target.closest('.quark-share-check, .quark-share-tree-toggle, a');
                 logShareTreeDebug('row-click', {
                     path: toggleTarget.getAttribute('data-path') || '',
                     excluded: Boolean(excludedTarget),
@@ -4683,6 +4795,18 @@
                 Utils.toast(L.copied);
             });
 
+            document.getElementById('quark-remote-health')?.addEventListener('click', async () => {
+                const statusEl = document.getElementById('quark-remote-health-status');
+                if (!statusEl) return;
+                statusEl.textContent = '...';
+                try {
+                    const health = await Utils.checkRemoteServerHealth();
+                    statusEl.textContent = `✓ ${L.remoteConnOk} · v${health.version} · ${health.running}/${health.tasks}`;
+                } catch (error) {
+                    statusEl.textContent = `✗ ${L.remoteConnectionFailed}`;
+                }
+            });
+
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) {
                     modal.remove();
@@ -4700,13 +4824,6 @@
         removeModal: () => {
             const old = document.getElementById('quark-modal');
             if (old) old.remove();
-        },
-
-        showSettingsWindow: () => {
-            UI.showResultWindow([]);
-            setTimeout(() => {
-                document.querySelector('[data-tab="settings"]')?.click();
-            }, 100);
         }
     };
 
