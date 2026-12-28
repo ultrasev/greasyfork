@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         夸克网盘下载助手
 // @namespace    H1d3rOne
-// @version      1.4.1
+// @version      1.5.0
 // @description  夸克网盘增强下载助手。支持批量下载、直链导出、aria2/cURL、远程下载机(quark-downloader)、下载历史、文件过滤、深色模式、快捷键操作。
 // @author       夸克科技
 // @license      MIT
@@ -43,7 +43,7 @@
         FOLDER_LIST_API: "https://drive.quark.cn/1/clouddrive/file/sort?pr=ucpro&fr=pc&uc_param_str=&pdir_fid=",
         UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch",
         DEPTH: 25,
-        VERSION: "1.4.1",
+        VERSION: "1.5.0",
         DEBUG: false, // 调试模式
         HISTORY_MAX: 100,
         FOLDER_MAX_DEPTH: 5, // 文件夹递归最大深度
@@ -190,7 +190,12 @@
             remoteConnOk: '已连接',
             remoteTaskDone: '远程下载完成',
             remoteTaskFailed: '远程下载失败',
-            remoteCookieHint: 'Cookie 可能已失效，请刷新后重试'
+            remoteCookieHint: 'Cookie 可能已失效，请刷新后重试',
+            remoteNoteTitle: '推送远程下载',
+            remoteNoteFiles: '将推送以下文件',
+            remoteNoteShareTip: '将推送当前勾选的分享文件（转存后发送）',
+            remoteNoteLabel: '附加信息（将以 note 字段随任务一并发送）',
+            remoteNotePlaceholder: '可选：备注、来源、字幕信息等任意附加文本'
         },
         en: {
             title: 'Quark Downloader',
@@ -291,7 +296,12 @@
             remoteConnOk: 'Connected',
             remoteTaskDone: 'remote download finished',
             remoteTaskFailed: 'remote download failed',
-            remoteCookieHint: 'Cookie may have expired, refresh Quark cookies and retry'
+            remoteCookieHint: 'Cookie may have expired, refresh Quark cookies and retry',
+            remoteNoteTitle: 'Send to Remote Download',
+            remoteNoteFiles: 'Files to be sent',
+            remoteNoteShareTip: 'Selected share files will be sent after transfer',
+            remoteNoteLabel: 'Extra info (sent with tasks as the "note" field)',
+            remoteNotePlaceholder: 'Optional: notes, source, subtitle info, any extra text'
         }
     };
 
@@ -305,6 +315,7 @@
         motrixRpcUrl: GM_getValue('quark_motrix_rpc_url', 'http://127.0.0.1:16800/jsonrpc'),
         motrixRpcToken: GM_getValue('quark_motrix_rpc_token', ''),
         remoteApiUrl: GM_getValue('quark_remote_api_url', 'http://192.168.8.148:30114'),
+        remoteNote: GM_getValue('quark_remote_note', ''),
         shareSelectedIds: [],
         shareTreeData: [],
         shareLoadedFolderIds: new Set(),
@@ -355,6 +366,11 @@
             const nextUrl = String(url || '').trim().replace(/\/+$/, '') || 'http://192.168.8.148:30114';
             this.remoteApiUrl = nextUrl;
             GM_setValue('quark_remote_api_url', nextUrl);
+        },
+
+        setRemoteNote(note) {
+            this.remoteNote = String(note || '').trim();
+            GM_setValue('quark_remote_note', this.remoteNote);
         },
 
         resetShareContext() {
@@ -2503,8 +2519,9 @@
             return { type: 'error', message: String(body || `HTTP ${status}`) };
         },
 
-        sendFilesToRemoteServer: async (files = []) => {
+        sendFilesToRemoteServer: async (files = [], extra = {}) => {
             const L = State.getLang();
+            const note = String(extra?.note || '').trim();
             const payloads = [];
             const invalidNames = [];
             const nameByPayload = new Map();
@@ -2517,6 +2534,7 @@
                     invalidNames.push(file?.file_name || '?');
                     return;
                 }
+                if (note) check.payload.note = note;
                 payloads.push(check.payload);
                 nameByPayload.set(check.payload, file);
             });
@@ -4513,10 +4531,41 @@
                 }
             };
 
-            const runRemoteAction = async (files) => {
-                const { summary } = await Utils.sendFilesToRemoteServer(files);
+            const runRemoteAction = async (files, note = '') => {
+                const { summary } = await Utils.sendFilesToRemoteServer(files, { note });
                 Utils.toast(summary);
             };
+
+            const promptRemoteNoteAndRun = (files) => {
+                UI.showRemoteNoteDialog(files, async (note) => {
+                    if (Array.isArray(files)) {
+                        const filesToDownload = files.filter(f => f.download_url);
+                        if (!filesToDownload.length) {
+                            Utils.toast(L.remoteInvalidUrl, 'error');
+                            return;
+                        }
+                        try {
+                            await runRemoteAction(filesToDownload, note);
+                        } catch (error) {
+                            console.error('[夸克网盘下载助手] 远程下载失败:', error);
+                            Utils.toast(error?.message || L.networkError, 'error');
+                        }
+                        return;
+                    }
+                    // 分享模式：弹窗先收集备注，转存流程完成后随任务推送
+                    await handleShareAction(null, (sharedFiles) => runRemoteAction(sharedFiles, note));
+                });
+            };
+
+            document.getElementById('quark-send-remote')?.addEventListener('click', () => {
+                if (isShareMode) {
+                    promptRemoteNoteAndRun(null);
+                    return;
+                }
+                const selectedFiles = isTreeMode ? getShareItemsFromSelection() : data;
+                console.log('[夸克网盘下载助手] 远程下载，选择文件数:', selectedFiles.length);
+                promptRemoteNoteAndRun(selectedFiles.filter(f => f.download_url));
+            });
 
             const ensureSelectedShareFoldersLoaded = async (selectedItems = []) => {
                 if (!isShareMode || !State.sharePwdId || !State.shareToken) return;
@@ -4769,22 +4818,6 @@
                 }
             });
 
-            document.getElementById('quark-send-remote')?.addEventListener('click', async () => {
-                if (isShareMode) {
-                    await handleShareAction(null, runRemoteAction);
-                    return;
-                }
-                const selectedFiles = isTreeMode ? getShareItemsFromSelection() : data;
-                console.log('[夸克网盘下载助手] 远程下载，选择文件数:', selectedFiles.length);
-                const filesToDownload = selectedFiles.filter(f => f.download_url);
-                try {
-                    await runRemoteAction(filesToDownload);
-                } catch (error) {
-                    console.error('[夸克网盘下载助手] 远程下载失败:', error);
-                    Utils.toast(error?.message || L.networkError, 'error');
-                }
-            });
-
             document.getElementById('quark-theme-select')?.addEventListener('change', (e) => {
                 State.setTheme(e.target.value);
             });
@@ -4833,6 +4866,56 @@
             setTimeout(() => {
                 document.querySelector('[data-tab="settings"]')?.click();
             }, 100);
+        },
+
+        showRemoteNoteDialog: (files, onConfirm) => {
+            UI.removeModal();
+            const L = State.getLang();
+            const hasList = Array.isArray(files);
+            const listHTML = hasList
+                ? `<div style="margin-bottom:12px;">
+                     <div style="font-size:12px;color:var(--wr-text-secondary);margin-bottom:6px;">${L.remoteNoteFiles} (${files.length}):</div>
+                     <div style="max-height:140px;overflow-y:auto;background:var(--wr-bg-secondary, #f5f5f5);border-radius:6px;padding:8px 12px;">
+                         ${files.map(f => `<div style="font-size:12px;padding:2px 0;color:var(--wr-text-primary);word-break:break-all;">${Utils.escapeHtml(f.file_name || '')}</div>`).join('')}
+                     </div>
+                   </div>`
+                : `<div style="font-size:12px;color:var(--wr-text-secondary);margin-bottom:12px;">${L.remoteNoteShareTip}</div>`;
+
+            const modal = document.createElement('div');
+            modal.id = 'quark-modal';
+            modal.innerHTML = `
+            <div class="quark-modal">
+                <div class="quark-modal-header">
+                    <h3 class="quark-modal-title">
+                        ${ICON('server', 'quark-type-icon video')}
+                        <span>${L.remoteNoteTitle}</span>
+                    </h3>
+                    <button class="quark-modal-close" aria-label="${L.close}">${ICON('x')}</button>
+                </div>
+                <div class="quark-modal-body">
+                    ${listHTML}
+                    <label style="display:block;color:var(--wr-text-secondary);font-size:12px;margin-bottom:6px;">${L.remoteNoteLabel}</label>
+                    <textarea class="quark-input" id="quark-remote-note" rows="4" placeholder="${L.remoteNotePlaceholder}" style="width:100%;resize:vertical;font-family:var(--wr-font);line-height:1.5;">${Utils.escapeHtml(State.remoteNote)}</textarea>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 24px;border-top:1px solid var(--wr-border);">
+                    <button class="quark-action-btn secondary" id="quark-remote-note-cancel">${L.cancel}</button>
+                    <button class="quark-action-btn remote" id="quark-remote-note-confirm">${ICON('server')} ${L.confirm}</button>
+                </div>
+            </div>`;
+
+            document.body.appendChild(modal);
+            modal.querySelector('.quark-modal-close')?.addEventListener('click', () => modal.remove());
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+            document.getElementById('quark-remote-note-cancel')?.addEventListener('click', () => modal.remove());
+            document.getElementById('quark-remote-note-confirm')?.addEventListener('click', () => {
+                const note = String(document.getElementById('quark-remote-note')?.value || '').trim();
+                State.setRemoteNote(note);
+                modal.remove();
+                onConfirm?.(note);
+            });
+            setTimeout(() => document.getElementById('quark-remote-note')?.focus?.(), 50);
         },
 
         removeModal: () => {
