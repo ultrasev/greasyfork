@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         夸克网盘下载助手
 // @namespace    H1d3rOne
-// @version      1.6.1
+// @version      1.6.2
 // @description  夸克网盘增强下载助手。支持批量下载、直链导出、aria2/cURL、远程下载机(quark-downloader)、下载历史、文件过滤、深色模式、快捷键操作。
 // @author       夸克科技
 // @license      MIT
@@ -43,7 +43,7 @@
         FOLDER_LIST_API: "https://drive.quark.cn/1/clouddrive/file/sort?pr=ucpro&fr=pc&uc_param_str=&pdir_fid=",
         UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch",
         DEPTH: 25,
-        VERSION: "1.6.1",
+        VERSION: "1.6.2",
         DEBUG: false, // 调试模式
         HISTORY_MAX: 100,
         FOLDER_MAX_DEPTH: 5, // 文件夹递归最大深度
@@ -3756,6 +3756,27 @@
                 .quark-action-btn.warning:hover {
                     background: #DC2626;
                     box-shadow: var(--wr-shadow-md);
+                }
+
+                .quark-input {
+                    padding: 8px 12px;
+                    border: 1px solid var(--wr-border);
+                    border-radius: var(--wr-radius);
+                    background: var(--wr-bg-secondary, rgba(127, 127, 127, 0.08));
+                    color: var(--wr-text);
+                    font-size: 12px;
+                    font-family: var(--wr-font);
+                    line-height: 1.5;
+                    outline: none;
+                    transition: border-color var(--wr-transition), box-shadow var(--wr-transition);
+                }
+                .quark-input::placeholder {
+                    color: var(--wr-text-tertiary);
+                }
+                .quark-input:focus-visible,
+                .quark-input:focus {
+                    border-color: var(--wr-primary);
+                    box-shadow: 0 0 0 3px var(--wr-primary-light);
                 }
 
                 .quark-modal-body {
