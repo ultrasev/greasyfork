@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         夸克网盘下载助手
 // @namespace    H1d3rOne
-// @version      1.6.2
+// @version      1.6.3
 // @description  夸克网盘增强下载助手。支持批量下载、直链导出、aria2/cURL、远程下载机(quark-downloader)、下载历史、文件过滤、深色模式、快捷键操作。
 // @author       夸克科技
 // @license      MIT
@@ -43,7 +43,7 @@
         FOLDER_LIST_API: "https://drive.quark.cn/1/clouddrive/file/sort?pr=ucpro&fr=pc&uc_param_str=&pdir_fid=",
         UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch",
         DEPTH: 25,
-        VERSION: "1.6.2",
+        VERSION: "1.6.3",
         DEBUG: false, // 调试模式
         HISTORY_MAX: 100,
         FOLDER_MAX_DEPTH: 5, // 文件夹递归最大深度
@@ -309,7 +309,6 @@
         motrixRpcUrl: GM_getValue('quark_motrix_rpc_url', 'http://127.0.0.1:16800/jsonrpc'),
         motrixRpcToken: GM_getValue('quark_motrix_rpc_token', ''),
         remoteApiUrl: GM_getValue('quark_remote_api_url', 'http://192.168.8.148:30114'),
-        remoteNote: GM_getValue('quark_remote_note', ''),
         shareSelectedIds: [],
         shareTreeData: [],
         shareLoadedFolderIds: new Set(),
@@ -360,11 +359,6 @@
             const nextUrl = String(url || '').trim().replace(/\/+$/, '') || 'http://192.168.8.148:30114';
             this.remoteApiUrl = nextUrl;
             GM_setValue('quark_remote_api_url', nextUrl);
-        },
-
-        setRemoteNote(note) {
-            this.remoteNote = String(note || '').trim();
-            GM_setValue('quark_remote_note', this.remoteNote);
         },
 
         resetShareContext() {
@@ -4312,7 +4306,7 @@
                         </div>
                         <div style="margin-top:10px;">
                             <label style="display:block;color:var(--wr-text-secondary);font-size:12px;margin-bottom:6px;">${ICON('server')} ${L.remoteNoteLabel}</label>
-                            <textarea class="quark-input" id="quark-remote-note" rows="2" placeholder="${L.remoteNotePlaceholder}" style="width:100%;resize:vertical;font-family:var(--wr-font);line-height:1.5;">${Utils.escapeHtml(State.remoteNote)}</textarea>
+                            <textarea class="quark-input" id="quark-remote-note" rows="2" placeholder="${L.remoteNotePlaceholder}" style="width:100%;resize:vertical;font-family:var(--wr-font);line-height:1.5;"></textarea>
                         </div>
                     </div>
                     <div class="quark-modal-body" id="quark-file-list">
@@ -4574,11 +4568,10 @@
                 Utils.toast(summary);
             };
 
-            // 备注输入框内嵌在弹窗里，点远程下载时直接读取并持久化
+            // 备注输入框内嵌在弹窗里，每次打开都是空白，点远程下载时读取（不持久化，
+            // 避免上一次的豆瓣链接/提示混入下一批任务）
             const getRemoteNote = () => {
-                const note = String(document.getElementById('quark-remote-note')?.value || '').trim();
-                State.setRemoteNote(note);
-                return note;
+                return String(document.getElementById('quark-remote-note')?.value || '').trim();
             };
 
             document.getElementById('quark-send-remote')?.addEventListener('click', async () => {
