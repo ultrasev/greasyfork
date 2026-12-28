@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         夸克网盘下载助手
 // @namespace    H1d3rOne
-// @version      1.5.0
+// @version      1.6.0
 // @description  夸克网盘增强下载助手。支持批量下载、直链导出、aria2/cURL、远程下载机(quark-downloader)、下载历史、文件过滤、深色模式、快捷键操作。
 // @author       夸克科技
 // @license      MIT
@@ -43,7 +43,7 @@
         FOLDER_LIST_API: "https://drive.quark.cn/1/clouddrive/file/sort?pr=ucpro&fr=pc&uc_param_str=&pdir_fid=",
         UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch",
         DEPTH: 25,
-        VERSION: "1.5.0",
+        VERSION: "1.6.0",
         DEBUG: false, // 调试模式
         HISTORY_MAX: 100,
         FOLDER_MAX_DEPTH: 5, // 文件夹递归最大深度
@@ -194,8 +194,8 @@
             remoteNoteTitle: '推送远程下载',
             remoteNoteFiles: '将推送以下文件',
             remoteNoteShareTip: '将推送当前勾选的分享文件（转存后发送）',
-            remoteNoteLabel: '附加信息（将以 note 字段随任务一并发送）',
-            remoteNotePlaceholder: '可选：备注、来源、字幕信息等任意附加文本'
+            remoteNoteLabel: '附加信息（支持豆瓣链接与自由文本提示，用于识别影片元数据）',
+            remoteNotePlaceholder: '可选：豆瓣链接、剧名/来源提示，如 "HBO new series"'
         },
         en: {
             title: 'Quark Downloader',
@@ -300,8 +300,8 @@
             remoteNoteTitle: 'Send to Remote Download',
             remoteNoteFiles: 'Files to be sent',
             remoteNoteShareTip: 'Selected share files will be sent after transfer',
-            remoteNoteLabel: 'Extra info (sent with tasks as the "note" field)',
-            remoteNotePlaceholder: 'Optional: notes, source, subtitle info, any extra text'
+            remoteNoteLabel: 'Extra info (douban links & free-text hints for metadata)',
+            remoteNotePlaceholder: 'Optional: douban link, show/source hints like "HBO new series"'
         }
     };
 
@@ -2519,6 +2519,22 @@
             return { type: 'error', message: String(body || `HTTP ${status}`) };
         },
 
+        // 组装服务端 v1.5.0+ 的 raw text 请求体：每文件一行 aria2c 命令（服务端逐字解析，
+        // URL/Cookie 不经 AI），备注 prose 附在末尾用作元数据识别提示（含豆瓣链接则直接采用）
+        buildRemoteTextBlob: (payloads = [], hint = '') => {
+            const lines = payloads
+                .filter(p => p?.url)
+                .map(p => {
+                    const parts = [`aria2c -c -x 16 -s 16 "${p.url}"`];
+                    if (p.filename) parts.push(`-o "${p.filename}"`);
+                    if (p.user_agent) parts.push(`-U "${p.user_agent}"`);
+                    if (p.cookie) parts.push(`--header="Cookie: ${p.cookie}"`);
+                    return parts.join(' ');
+                });
+            if (hint) lines.push(hint);
+            return lines.join('\n');
+        },
+
         sendFilesToRemoteServer: async (files = [], extra = {}) => {
             const L = State.getLang();
             const note = String(extra?.note || '').trim();
@@ -2534,7 +2550,6 @@
                     invalidNames.push(file?.file_name || '?');
                     return;
                 }
-                if (note) check.payload.note = note;
                 payloads.push(check.payload);
                 nameByPayload.set(check.payload, file);
             });
@@ -2544,9 +2559,12 @@
             }
 
             const isBatch = payloads.length > 1;
+            // raw text 模式：整块文本 POST，服务端逐字解析 aria2c 行（确定性解析，
+            // Cookie 不会走 AI），备注/douban 链接用作元数据识别提示
+            const text = Utils.buildRemoteTextBlob(payloads, note);
             const { status, body } = await Utils.remoteApiRequest('/download', {
                 method: 'POST',
-                body: isBatch ? payloads : payloads[0]
+                body: { text }
             });
 
             const outcomes = [];
@@ -2641,12 +2659,13 @@
                 for (const [id, info] of [...tracker.tasks]) {
                     try {
                         const { status, body } = await Utils.remoteApiRequest(`/tasks/${id}`, { timeout: 5000 });
+                        const label = String(body?.title || '').trim() || info.filename;
                         if (body?.status === 'completed') {
-                            Utils.toast(`✓ ${info.filename} ${L.remoteTaskDone}`);
+                            Utils.toast(`✓ ${label} ${L.remoteTaskDone}`);
                             tracker.tasks.delete(id);
                         } else if (body?.status === 'failed') {
                             const cookieHint = /403|auth|forbidden/i.test(String(body.log_tail || '')) ? ` · ${L.remoteCookieHint}` : '';
-                            Utils.toast(`✗ ${info.filename} ${L.remoteTaskFailed}${cookieHint}`, 'error');
+                            Utils.toast(`✗ ${label} ${L.remoteTaskFailed}${cookieHint}`, 'error');
                             tracker.tasks.delete(id);
                         }
                     } catch (e) {
