@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         夸克网盘下载助手
 // @namespace    H1d3rOne
-// @version      1.6.3
+// @version      1.6.4
 // @description  夸克网盘增强下载助手。支持批量下载、直链导出、aria2/cURL、远程下载机(quark-downloader)、下载历史、文件过滤、深色模式、快捷键操作。
 // @author       夸克科技
 // @license      MIT
@@ -43,7 +43,7 @@
         FOLDER_LIST_API: "https://drive.quark.cn/1/clouddrive/file/sort?pr=ucpro&fr=pc&uc_param_str=&pdir_fid=",
         UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch",
         DEPTH: 25,
-        VERSION: "1.6.3",
+        VERSION: "1.6.4",
         DEBUG: false, // 调试模式
         HISTORY_MAX: 100,
         FOLDER_MAX_DEPTH: 5, // 文件夹递归最大深度
@@ -3752,6 +3752,15 @@
                     box-shadow: var(--wr-shadow-md);
                 }
 
+                .quark-action-btn:disabled {
+                    opacity: 0.45;
+                    cursor: not-allowed;
+                    filter: grayscale(0.4);
+                }
+                .quark-action-btn:disabled:hover {
+                    filter: grayscale(0.4);
+                }
+
                 .quark-input {
                     padding: 8px 12px;
                     border: 1px solid var(--wr-border);
@@ -4302,7 +4311,7 @@
                             <button class="quark-action-btn primary" id="quark-send-aria2">${ICON('rocket')} ${L.sendToAria2}</button>
                             <button class="quark-action-btn secondary" id="quark-send-curl">${ICON('terminal')} ${L.sendToCurl}</button>
                             <button class="quark-action-btn accent" id="quark-send-motrix">${ICON('loader')} ${L.sendToMotrix}</button>
-                            <button class="quark-action-btn remote" id="quark-send-remote">${ICON('server')} ${L.sendToRemote}</button>
+                            <button class="quark-action-btn remote" id="quark-send-remote" disabled>${ICON('server')} ${L.sendToRemote}</button>
                         </div>
                         <div style="margin-top:10px;">
                             <label style="display:block;color:var(--wr-text-secondary);font-size:12px;margin-bottom:6px;">${ICON('server')} ${L.remoteNoteLabel}</label>
@@ -4591,6 +4600,17 @@
                     Utils.toast(error?.message || L.networkError, 'error');
                 }
             });
+
+            // 备注为空时禁用远程下载按钮，输入内容后恢复
+            const remoteNoteEl = document.getElementById('quark-remote-note');
+            const remoteBtn = document.getElementById('quark-send-remote');
+            if (remoteNoteEl && remoteBtn) {
+                const syncRemoteBtnState = () => {
+                    remoteBtn.disabled = !String(remoteNoteEl.value || '').trim();
+                };
+                remoteNoteEl.addEventListener('input', syncRemoteBtnState);
+                syncRemoteBtnState();
+            }
 
             const ensureSelectedShareFoldersLoaded = async (selectedItems = []) => {
                 if (!isShareMode || !State.sharePwdId || !State.shareToken) return;
